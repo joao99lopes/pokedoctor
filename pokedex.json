@@ -1,0 +1,62 @@
+[
+  {
+    "numero": "001",
+    "nome": "O Principio",
+    "descricao": "Uma curandeira de pokemon inicia a sua aventura.",
+    "ataque_nome": "Lançamento da bata",
+    "ataque_pontos": 73,
+    "cor": "fairy",
+    "url": "https://example.com",
+    "imagem": "/assets/bata-branca.png",
+    "special": false,
+    "data_revelacao": "22-05-2026 17:00"
+  },
+  {
+    "numero": "002",
+    "nome": "Exemplo Fogo",
+    "descricao": "Nasce nas profundezas dos vulcões adormecidos. O calor que emana do seu corpo pode ser sentido a vários metros de distância.",
+    "ataque_nome": "Chama Ancestral",
+    "ataque_pontos": 80,
+    "cor": "fire",
+    "url": "https://example.com",
+    "imagem": "/assets/noivado.png",
+    "special": true,
+    "data_revelacao": "26-05-2026 17:00"
+  },
+  {
+    "numero": "003",
+    "nome": "Exemplo Água",
+    "descricao": "Vive nas correntes subterrâneas mais profundas. A sua voz ressoa como o som de um rio distante.",
+    "ataque_nome": "Maré Profunda",
+    "ataque_pontos": 60,
+    "cor": "water",
+    "url": "https://example.com",
+    "imagem": "/assets/noivado.png",
+    "special": false,
+    "data_revelacao": "26-05-2026 17:00"
+  },
+  {
+    "numero": "004",
+    "nome": "Exemplo Elétrico",
+    "descricao": "Surge durante as tempestades mais violentas. Os seus olhos brilham com a intensidade de mil relâmpagos.",
+    "ataque_nome": "Descarga Total",
+    "ataque_pontos": 90,
+    "cor": "electric",
+    "url": "https://example.com",
+    "imagem": "/assets/noivado.png",
+    "special": false,
+    "data_revelacao": "26-05-2026 17:00"
+  },
+  {
+    "numero": "005",
+    "nome": "Exemplo Sombrio",
+    "descricao": "Existe entre o mundo dos vivos e o dos espíritos. Apenas os mais corajosos conseguem olhar nos seus olhos.",
+    "ataque_nome": "Véu das Sombras",
+    "ataque_pontos": 110,
+    "cor": "dark",
+    "url": "https://example.com",
+    "imagem": "/assets/noivado.png",
+    "special": false,
+    "data_revelacao": "26-05-2026 17:00"
+  }
+]

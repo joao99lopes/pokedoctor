@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pokédex</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;600&family=Cinzel+Decorative:wght@400&family=Rajdhani:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #0d1a12;
+      --bg-card:      #152119;
+      --forest:       #1a2e20;
+      --forest-light: #243d2a;
+      --gold:         #c8a84b;
+      --gold-light:   #e8cc7a;
+      --gold-dim:     #7a6228;
+      --text:         #dce8d4;
+      --text-dim:     #b6c8ad;
+      --bar-h:        28px;
+    }
+
+    /* ── Type palette ── */
+    .t-grass    { --tc: #3a7a30; }
+    .t-fire     { --tc: #c0392b; }
+    .t-water    { --tc: #2471a3; }
+    .t-electric { --tc: #b8960a; }
+    .t-psychic  { --tc: #8e44ad; }
+    .t-ice      { --tc: #2e86c1; }
+    .t-dragon   { --tc: #1a3a6e; }
+    .t-dark     { --tc: #2c3e50; }
+    .t-fairy    { --tc: #9b3980; }
+    .t-fighting { --tc: #922b21; }
+    .t-poison   { --tc: #6c3483; }
+    .t-ground   { --tc: #7d5a1e; }
+    .t-flying   { --tc: #2874a6; }
+    .t-bug      { --tc: #4a7c1f; }
+    .t-rock     { --tc: #6e5a3a; }
+    .t-ghost    { --tc: #2e1760; }
+    .t-steel    { --tc: #3d5166; }
+    .t-normal   { --tc: #4a4a4a; }
+
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Rajdhani', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Background ── */
+    .bg-hex {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .bg-hex svg { width: 100%; height: 100%; opacity: 0.055; }
+    .vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(5,10,7,0.82) 100%);
+    }
+    .grain {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    }
+
+    /* ── TCG bars top/bottom ── */
+    .tcg-bar {
+      position: fixed; left: 0; right: 0; height: var(--bar-h); z-index: 100;
+    }
+    .tcg-bar-top { top: 0; }
+    .tcg-bar-bottom { bottom: 0; }
+    .tcg-bar::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, var(--bg) 0%, var(--forest) 25%, var(--forest-light) 50%, var(--forest) 75%, var(--bg) 100%);
+      border-top: 1px solid var(--gold-dim);
+      border-bottom: 1px solid var(--gold-dim);
+      opacity: 0.9;
+    }
+    .tcg-bar-inner {
+      position: relative; height: 100%;
+      display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 20px;
+    }
+    .tcg-bar-line { flex: 1; height: 1px; max-width: 380px; opacity: 0.45; }
+    .tcg-bar-line.l { background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+    .tcg-bar-line.r { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+    .pb-icon { width: 15px; height: 15px; }
+
+    /* ── Side columns ── */
+    .col {
+      position: fixed; top: var(--bar-h); bottom: var(--bar-h); width: 32px; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 0;
+      pointer-events: none;
+    }
+    .col.l { left: 0;  border-right: 1px solid rgba(200,168,75,0.09); }
+    .col.r { right: 0; border-left:  1px solid rgba(200,168,75,0.09); }
+    .col-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gold-dim); opacity: 0.45; }
+    .col-line { flex: 1; width: 1px; background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent); opacity: 0.2; margin: 5px 0; }
+
+    /* ── Main scroll area ── */
+    .page {
+      position: relative; z-index: 10;
+      padding: calc(var(--bar-h) + 18px) 52px calc(var(--bar-h) + 24px);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding-top: 8px;
+    }
+    .header-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); opacity: 0.5; }
+    .header-line.r { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+    .header-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.1rem, 3vw, 1.8rem);
+      color: var(--text);
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 40px rgba(200,168,75,0.15);
+    }
+
+    /* ── Featured card (carta em grande) ── */
+    .featured-section {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+    }
+
+    /* TCG card shell */
+    .tcg-card {
+      flex-shrink: 0;
+      width: 300px;
+      border: 2px solid var(--gold-dim);
+      background: linear-gradient(160deg, var(--bg-card), var(--bg));
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(200,168,75,0.06), 0 24px 60px rgba(0,0,0,0.65);
+      transition: box-shadow 0.4s;
+    }
+    .tcg-card.clickable { cursor: pointer; }
+    .tcg-card.clickable:hover {
+      box-shadow: 0 0 0 1px rgba(200,168,75,0.15), 0 28px 70px rgba(0,0,0,0.7), 0 0 40px rgba(200,168,75,0.12);
+    }
+
+    /* Holographic sweep */
+    .tcg-card::before {
+      content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      background: linear-gradient(105deg, transparent 20%, rgba(200,168,75,0.055) 36%, rgba(168,184,160,0.045) 42%, transparent 56%);
+      background-size: 400% 100%;
+      animation: holo 10s ease-in-out infinite;
+    }
+    @keyframes holo {
+      0%   { background-position: 300% 0; }
+      100% { background-position: -100% 0; }
+    }
+
+    .card-corner {
+      position: absolute; width: 11px; height: 11px; z-index: 6;
+    }
+    .card-corner.tl { top:7px;    left:7px;   border-top:1px solid var(--gold-dim); border-left:1px solid var(--gold-dim); }
+    .card-corner.tr { top:7px;    right:7px;  border-top:1px solid var(--gold-dim); border-right:1px solid var(--gold-dim); }
+    .card-corner.bl { bottom:7px; left:7px;   border-bottom:1px solid var(--gold-dim); border-left:1px solid var(--gold-dim); }
+    .card-corner.br { bottom:7px; right:7px;  border-bottom:1px solid var(--gold-dim); border-right:1px solid var(--gold-dim); }
+
+    /* Color band */
+    .card-band { height: 6px; width: 100%; background: var(--tc, #4a4a4a); }
+
+    /* Card header */
+    .card-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 12px 16px 8px;
+      border-bottom: 1px solid rgba(200,168,75,0.09);
+    }
+    .card-num {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.55rem;
+      letter-spacing: 0.3em; color: var(--text-dim); font-weight: 500;
+    }
+    .card-type-pill {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.5rem; font-weight: 500;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 2px;
+      background: color-mix(in srgb, var(--tc, #4a4a4a) 30%, transparent);
+      border: 1px solid color-mix(in srgb, var(--tc, #4a4a4a) 60%, transparent);
+      color: var(--text); margin-top: 3px;
+    }
+    .card-name-wrap { text-align: right; }
+    .card-name {
+      font-family: 'Cinzel Decorative', serif; font-size: 0.82rem;
+      color: var(--text); letter-spacing: 0.04em; line-height: 1.2;
+    }
+
+    /* Card image area */
+    .card-img-wrap {
+      position: relative;
+      width: calc(100% - 20px);
+      margin: 10px auto;
+      aspect-ratio: 3/2.2;
+      overflow: hidden;
+      border: 1px solid rgba(200,168,75,0.12);
+      background: rgba(0,0,0,0.3);
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+    }
+    .card-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-img-placeholder svg { width: 60px; height: 60px; opacity: 0.15; }
+
+    /* Card body */
+    .card-body { padding: 8px 16px 10px; }
+    .card-desc-box {
+      border: 1px solid rgba(200,168,75,0.13);
+      border-left: 2px solid var(--gold-dim);
+      padding: 8px 12px;
+      background: rgba(21,33,25,0.5);
+      margin-bottom: 10px;
+    }
+    .card-desc-box p {
+      font-family: 'Rajdhani', sans-serif; font-style: italic; font-weight: 300;
+      font-size: 0.65rem; line-height: 1.65; color: var(--text-dim); letter-spacing: 0.02em;
+    }
+    .card-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim), transparent); opacity: 0.4; margin: 8px 0; }
+    .card-attack {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .atk-label { font-size: 0.5rem; font-weight: 500; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 2px; }
+    .atk-name  { font-family: 'Cinzel', serif; font-size: 0.75rem; color: var(--text); letter-spacing: 0.05em; }
+    .atk-pts-num { font-family: 'Cinzel', serif; font-size: 1.9rem; font-weight: 300; line-height: 1; color: var(--text); letter-spacing: -0.02em; }
+    .atk-pts-lbl { font-size: 0.48rem; letter-spacing: 0.28em; color: var(--text-dim); text-transform: uppercase; }
+
+    /* Card footer */
+    .card-footer { padding: 0 14px 14px; }
+    .card-url-btn {
+      display: block; width: 100%; padding: 9px 16px;
+      background: var(--forest); border: 1px solid var(--gold-dim);
+      color: var(--gold-light); font-family: 'Cinzel', serif; font-size: 0.58rem;
+      font-weight: 400; letter-spacing: 0.28em; text-decoration: none; text-transform: uppercase;
+      text-align: center; cursor: pointer;
+      transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+      clip-path: polygon(9px 0%, 100% 0%, calc(100% - 9px) 100%, 0% 100%);
+    }
+    .card-url-btn:hover {
+      background: var(--forest-light); color: var(--gold);
+      box-shadow: 0 0 20px rgba(200,168,75,0.14);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ── SPECIAL CARD — full-bleed image + hollow glass effect ──
+       ═══════════════════════════════════════════════════════════ */
+
+    /* The card itself becomes a glass pane */
+    .tcg-card.special {
+      border-color: var(--gold);
+      background: transparent;
+      box-shadow:
+        0 0 0 1px rgba(200,168,75,0.35),
+        0 24px 60px rgba(0,0,0,0.75),
+        inset 0 0 0 1px rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .tcg-card.special.clickable:hover {
+      box-shadow:
+        0 0 0 2px rgba(200,168,75,0.6),
+        0 28px 70px rgba(0,0,0,0.8),
+        0 0 60px rgba(200,168,75,0.22),
+        inset 0 0 0 1px rgba(255,255,255,0.10);
+    }
+
+    /* Full-bleed background image behind everything */
+    .special-bg-img {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .special-bg-img img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    /* Dark gradient overlay so text stays readable */
+    .special-bg-img::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        160deg,
+        rgba(5,10,7,0.38) 0%,
+        rgba(5,10,7,0.18) 35%,
+        rgba(5,10,7,0.55) 70%,
+        rgba(5,10,7,0.82) 100%
+      );
+    }
+
+    /* Enhanced holo on special — more vivid */
+    .tcg-card.special::before {
+      background: linear-gradient(105deg,
+        transparent 18%,
+        rgba(200,168,75,0.14) 32%,
+        rgba(232,204,122,0.22) 40%,
+        rgba(168,220,168,0.10) 46%,
+        rgba(200,168,75,0.08) 52%,
+        transparent 64%
+      );
+      background-size: 400% 100%;
+      animation: holo-special 7s ease-in-out infinite;
+    }
+    @keyframes holo-special {
+      0%   { background-position: 340% 0; opacity: 0.7; }
+      50%  { opacity: 1; }
+      100% { background-position: -100% 0; opacity: 0.7; }
+    }
+
+    /* Gold corners become brighter on special */
+    .tcg-card.special .card-corner {
+      width: 14px; height: 14px;
+      border-color: var(--gold);
+    }
+
+    /* The color band gets a gradient shimmer */
+    .tcg-card.special .card-band {
+      background: linear-gradient(90deg, var(--tc), var(--gold-light), var(--tc));
+      height: 4px;
+      opacity: 0.9;
+    }
+
+    /* Glass header — frosted look */
+    .tcg-card.special .card-header {
+      background: rgba(5,10,7,0.38);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom-color: rgba(200,168,75,0.25);
+    }
+    .tcg-card.special .card-num { color: var(--gold-light); }
+    .tcg-card.special .card-name { color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,0.8); }
+    .tcg-card.special .card-type-pill {
+      background: rgba(200,168,75,0.18);
+      border-color: rgba(200,168,75,0.55);
+      color: var(--gold-light);
+    }
+
+    /* No separate image wrap — hide it on special cards */
+    .tcg-card.special .card-img-wrap { display: none; }
+
+    /* Glass card body */
+    .tcg-card.special .card-body {
+      background: rgba(5,10,7,0.36);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin: auto;
+      border-radius: 3px;
+    }
+    .tcg-card.special .card-desc-box {
+      background: rgba(200,168,75,0.07);
+      border-color: rgba(200,168,75,0.2);
+      border-left-color: var(--gold);
+    }
+    .tcg-card.special .card-desc-box p { color: rgba(220,232,212,0.9); }
+    .tcg-card.special .atk-name { color: #fff; }
+    .tcg-card.special .atk-pts-num { color: var(--gold-light); }
+    .tcg-card.special .atk-pts-lbl { color: var(--gold-dim); }
+
+    /* Glass footer */
+    .tcg-card.special .card-footer {
+      padding-top: 6px;
+      background: rgba(5,10,7,0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      margin: 0 8px 8px;
+      border-radius: 3px;
+    }
+    .tcg-card.special .card-url-btn {
+      background: rgba(26,46,32,0.55);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      backdrop-filter: blur(4px);
+    }
+    .tcg-card.special .card-url-btn:hover {
+      background: rgba(36,61,42,0.75);
+      color: var(--gold);
+    }
+
+    /* ── Special MINI card ── */
+    .mini-card.special {
+      border-color: var(--gold);
+      background: transparent;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.10),
+        inset 0 0 0 4px rgba(0,0,0,0.08),
+        0 12px 28px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(200,168,75,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-card.special:not(.locked):hover {
+      border-color: rgba(200,168,75,0.75);
+      box-shadow:
+        0 8px 28px rgba(0,0,0,0.5),
+        0 0 32px rgba(200,168,75,0.2),
+        0 0 0 1px rgba(200,168,75,0.5);
+    }
+    /* Full-bleed bg for mini special */
+    .mini-special-bg {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    }
+    .mini-special-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-special-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        160deg,
+        rgba(5,10,7,0.28) 0%,
+        rgba(5,10,7,0.10) 35%,
+        rgba(5,10,7,0.52) 70%,
+        rgba(5,10,7,0.80) 100%
+      );
+    }
+    /* On special mini, hide the separate img wrap inside .mini-info */
+    .mini-card.special .mini-img-wrap { display: none; }
+
+    /* Glass band on mini special */
+    .mini-card.special .mini-band {
+      background: linear-gradient(90deg, var(--tc), var(--gold-light), var(--tc));
+      opacity: 0.9;
+    }
+    /* Glass info panel on mini special */
+    .mini-card.special .mini-info {
+      background: rgba(5,10,7,0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-color: rgba(200,168,75,0.25);
+      border-left-color: var(--gold);
+    }
+    .mini-card.special .mini-num  { color: var(--gold-light); }
+    .mini-card.special .mini-name { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
+
+    /* Special badge */
+    .special-badge {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 7;
+      font-family: 'Cinzel', serif;
+      font-size: 0.42rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(5,10,7,0.55);
+      border: 1px solid rgba(200,168,75,0.45);
+      padding: 3px 10px;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ── Featured details panel (right of card) ── */
+    .featured-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 6px;
+    }
+    .feat-eyebrow {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.58rem; font-weight: 500;
+      letter-spacing: 0.42em; color: var(--gold); text-transform: uppercase;
+    }
+    .feat-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      color: var(--text);
+      line-height: 1.15;
+      text-shadow: 0 0 40px rgba(200,168,75,0.12);
+    }
+    .feat-desc {
+      font-family: 'Rajdhani', sans-serif; font-weight: 300; font-size: 0.88rem;
+      line-height: 1.75; color: var(--text-dim); font-style: italic;
+    }
+    .feat-stats {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .stat-row {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .stat-label {
+      font-size: 0.55rem; font-weight: 500; letter-spacing: 0.32em;
+      color: var(--gold); text-transform: uppercase; width: 80px; flex-shrink: 0;
+    }
+    .stat-value {
+      font-family: 'Cinzel', serif; font-size: 0.9rem; color: var(--text);
+    }
+    .stat-bar-track {
+      flex: 1; height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden;
+    }
+    .stat-bar-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--tc, #4a4a4a), var(--gold-dim));
+      transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .feat-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 11px 28px;
+      background: var(--forest); border: 1px solid var(--gold-dim);
+      color: var(--gold-light); font-family: 'Cinzel', serif; font-size: 0.65rem;
+      font-weight: 400; letter-spacing: 0.3em; text-decoration: none; text-transform: uppercase;
+      cursor: pointer; transition: all 0.3s; align-self: flex-start;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    }
+    .feat-cta:hover { background: var(--forest-light); color: var(--gold); box-shadow: 0 0 24px rgba(200,168,75,0.15); }
+
+    /* Special eyebrow star */
+    .feat-eyebrow.special-eyebrow::before {
+      content: '✦ ';
+      color: var(--gold);
+      font-size: 0.7em;
+    }
+
+    /* ── Carousel section ── */
+    .carousel-section {
+      width: 100%;
+      max-width: 900px;
+    }
+    .section-label {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.58rem; font-weight: 500;
+      letter-spacing: 0.42em; color: var(--gold); text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent); opacity: 0.4; }
+
+    .carousel-wrap {
+      position: relative;
+    }
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 8px;
+      cursor: grab;
+    }
+    .carousel-track:active { cursor: grabbing; }
+    .carousel-track::-webkit-scrollbar { display: none; }
+
+    /* Mini card in carousel */
+    .mini-card {
+      flex-shrink: 0;
+      width: 156px;
+      min-height: 228px;
+      scroll-snap-align: start;
+      border: 2px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 7px;
+      background:
+        linear-gradient(135deg, rgba(232,204,122,0.28), rgba(122,98,40,0.08) 24%, rgba(255,255,255,0.08) 48%, rgba(13,26,18,0.18) 72%),
+        linear-gradient(155deg, color-mix(in srgb, var(--tc, #4a4a4a) 24%, var(--bg-card)), var(--bg));
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s, filter 0.25s;
+      cursor: pointer;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.08),
+        inset 0 0 0 4px rgba(0,0,0,0.18),
+        0 12px 28px rgba(0,0,0,0.45);
+    }
+
+    .mini-card::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 9px;
+      border: 1px solid rgba(232,204,122,0.32);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .mini-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,0.10) 36%, rgba(232,204,122,0.10) 42%, transparent 58%);
+      background-size: 260% 100%;
+      opacity: 0.55;
+      animation: holo 9s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    .mini-card.locked {
+      cursor: default;
+      opacity: 0.92;
+      filter: saturate(0.75);
+    }
+    .mini-card:not(.locked):hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      border-color: rgba(200,168,75,0.45);
+    }
+
+    .mini-band {
+      height: 6px;
+      border-radius: 5px 5px 2px 2px;
+      background: linear-gradient(90deg, var(--tc, #4a4a4a), color-mix(in srgb, var(--tc, #4a4a4a) 45%, var(--gold-light)));
+      margin-bottom: 7px;
+      position: relative;
+      z-index: 4;
+    }
+    .mini-img-wrap {
+      width: 100%; aspect-ratio: 3/2.25;
+      overflow: hidden; background: rgba(0,0,0,0.25);
+      position: relative;
+      border: 1px solid rgba(232,204,122,0.32);
+      border-radius: 5px;
+      z-index: 4;
+    }
+    .mini-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mini-img-placeholder svg { width: 28px; height: 28px; opacity: 0.12; }
+
+    /* Blur overlay for locked cards */
+    .mini-img-wrap .blur-overlay {
+      position: absolute; inset: 0;
+      backdrop-filter: blur(6px);
+      background: rgba(13,26,18,0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mini-info {
+      margin-top: 7px;
+      padding: 7px 8px 8px;
+      /* min-height: 76px; */
+      border: 1px solid rgba(200,168,75,0.16);
+      border-left: 2px solid var(--gold-dim);
+      border-radius: 4px;
+      background: rgba(21,33,25,0.54);
+      position: relative;
+      z-index: 4;
+    }
+    .mini-num  { font-size: 0.45rem; letter-spacing: 0.28em; color: var(--gold); margin-bottom: 3px; }
+    .mini-name { font-family: 'Cinzel', serif; font-size: 0.64rem; color: var(--text); line-height: 1.2; min-height: 1.55em; }
+
+    /* Brevemente label */
+    .mini-brevemente {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.48rem;
+      font-weight: 500; letter-spacing: 0.2em; color: var(--text-dim);
+      text-transform: uppercase; margin-top: 4px;
+    }
+
+    /* Carousel scroll buttons */
+    .carr-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(13,26,18,0.85); border: 1px solid rgba(200,168,75,0.2);
+      color: var(--text-dim); cursor: pointer;
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s; z-index: 5;
+    }
+    .carr-btn:hover { color: var(--gold); border-color: var(--gold-dim); background: rgba(26,46,32,0.9); }
+    .carr-btn.prev { left: -16px; }
+    .carr-btn.next { right: -16px; }
+    .carr-btn svg { width: 14px; height: 14px; }
+
+    /* ── Countdown inside next card ── */
+    .countdown-box {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg));
+      border: 1px solid rgba(200,168,75,0.15);
+      padding: 12px 10px 8px;
+    }
+    .cd-eyebrow {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.44rem; font-weight: 500;
+      letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase;
+      text-align: center; margin-bottom: 8px;
+    }
+    .cd-grid {
+      display: flex; align-items: center; justify-content: center; gap: 2px;
+    }
+    .cd-unit { display: flex; flex-direction: column; align-items: center; min-width: 28px; }
+    .cd-num {
+      font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 300;
+      line-height: 1; color: var(--text); letter-spacing: -0.01em;
+    }
+    .cd-lbl { font-size: 0.38rem; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; margin-top: 2px; }
+    .cd-sep { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--gold-dim); opacity: 0.5; padding: 0 1px; align-self: flex-start; padding-top: 1px; }
+
+    .cd-num.tick { animation: cdtick 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes cdtick {
+      from { transform: translateY(-4px); opacity: 0.4; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ── Featured locked (próxima carta) ── */
+    .feat-locked-panel {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; gap: 16px; padding-top: 6px;
+    }
+    .feat-locked-title {
+      font-family: 'Cinzel', serif; font-weight: 300;
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      color: var(--text-dim); letter-spacing: 0.08em;
+      font-style: italic;
+    }
+    .feat-locked-sub {
+      font-family: 'Rajdhani', sans-serif; font-size: 0.75rem;
+      font-weight: 300; color: var(--text-dim); letter-spacing: 0.05em; line-height: 1.6;
+      font-style: italic; max-width: 300px;
+    }
+
+    /* ── Empty / loading ── */
+    .estado-vazio {
+      text-align: center; padding: 60px 20px;
+    }
+    .estado-vazio h2 {
+      font-family: 'Cinzel', serif; font-weight: 300; font-size: 1rem;
+      letter-spacing: 0.2em; color: var(--text-dim); margin-bottom: 12px;
+    }
+    .estado-vazio p { font-size: 0.8rem; color: var(--text-dim); letter-spacing: 0.08em; }
+    .a-carregar {
+      font-family: 'Cinzel', serif; font-weight: 300; font-size: 0.7rem;
+      letter-spacing: 0.4em; color: var(--text-dim); text-transform: uppercase;
+      animation: pulsar 1.6s ease-in-out infinite;
+    }
+    @keyframes pulsar { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+    /* ── Fade-in animations ── */
+    .fade-in { animation: fadeIn 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+
+    /* ── Grid de cartas ── */
+    .cards-grid-wrap { width: 100%; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 18px;
+      align-items: start;
+      width: 100%;
+    }
+    .cards-grid .mini-card {
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* ── Overlay de carta ativa ── */
+    body.overlay-open { overflow: hidden; }
+    .card-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 34px;
+      background: rgba(5,10,7,0.86);
+      backdrop-filter: blur(10px);
+    }
+    .card-overlay.open { display: flex; }
+    .overlay-content {
+      position: relative;
+      width: min(96vw, 760px);
+      max-height: calc(100vh - 68px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: overlayIn 0.22s ease-out both;
+    }
+    @keyframes overlayIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .overlay-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      z-index: 1010;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--gold-dim);
+      background: var(--forest);
+      color: var(--gold-light);
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+    }
+    .overlay-close:hover {
+      background: var(--forest-light);
+      color: var(--gold);
+    }
+    .tcg-card.overlay-card-large {
+      width: min(88vw, 520px);
+      max-height: calc(100vh - 86px);
+      overflow-y: auto;
+    }
+    .tcg-card.overlay-card-large .card-name { font-size: 1.05rem; }
+    .tcg-card.overlay-card-large .card-desc-box p,
+    .feat-desc,
+    .feat-locked-sub,
+    .card-desc-box p {
+      color: #c8d7c0;
+    }
+    .tcg-card.overlay-card-large .card-desc-box p { font-size: 0.82rem; }
+
+    /* Special card overlay: tall enough for full-bleed to show */
+    .tcg-card.overlay-card-large.special {
+      min-height: 560px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      .page { padding: calc(var(--bar-h) + 12px) 42px calc(var(--bar-h) + 20px); gap: 36px; }
+      .featured-section { flex-direction: column; align-items: center; }
+      .tcg-card { width: 260px; }
+      .feat-cta { align-self: stretch; justify-content: center; }
+      .cards-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px; }
+      .card-overlay { padding: 18px; }
+      .overlay-close { top: 6px; right: 6px; }
+      .tcg-card.overlay-card-large { width: min(94vw, 440px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Fundo -->
+<div class="bg-hex">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="hex" x="0" y="0" width="60" height="52" patternUnits="userSpaceOnUse">
+        <polygon points="15,1 45,1 59,26 45,51 15,51 1,26" fill="none" stroke="#4a8c3c" stroke-width="0.5"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#hex)"/>
+  </svg>
+</div>
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<!-- Barras TCG -->
+<div class="tcg-bar tcg-bar-top">
+  <div class="tcg-bar-inner">
+    <div class="tcg-bar-line l"></div>
+    <svg class="pb-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="#7a6228" stroke-width="1.2"/><line x1="1" y1="10" x2="19" y2="10" stroke="#7a6228" stroke-width="1.2"/><circle cx="10" cy="10" r="3" fill="none" stroke="#7a6228" stroke-width="1.2"/><circle cx="10" cy="10" r="1.5" fill="#7a6228"/></svg>
+    <div class="tcg-bar-line r"></div>
+  </div>
+</div>
+<div class="tcg-bar tcg-bar-bottom">
+  <div class="tcg-bar-inner">
+    <div class="tcg-bar-line l"></div>
+    <svg class="pb-icon" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="#7a6228" stroke-width="1.2"/><line x1="1" y1="10" x2="19" y2="10" stroke="#7a6228" stroke-width="1.2"/><circle cx="10" cy="10" r="3" fill="none" stroke="#7a6228" stroke-width="1.2"/><circle cx="10" cy="10" r="1.5" fill="#7a6228"/></svg>
+    <div class="tcg-bar-line r"></div>
+  </div>
+</div>
+
+<!-- Colunas laterais -->
+<div class="col l"><div class="col-dot"></div><div class="col-line"></div><div class="col-dot"></div><div class="col-line"></div><div class="col-dot"></div></div>
+<div class="col r"><div class="col-dot"></div><div class="col-line"></div><div class="col-dot"></div><div class="col-line"></div><div class="col-dot"></div></div>
+
+<!-- Conteúdo principal -->
+<div class="page" id="pagina">
+  <div class="a-carregar">A carregar pokédex…</div>
+</div>
+
+<div class="card-overlay" id="cardOverlay" onclick="fecharOverlay(event)">
+  <div class="overlay-content" onclick="event.stopPropagation()">
+    <button class="overlay-close" onclick="fecharOverlay()" aria-label="Fechar">×</button>
+    <div id="overlayCard"></div>
+  </div>
+</div>
+
+<script>
+  /* ── Tipos em PT-PT ── */
+  const TIPO_PT = {
+    grass:'planta', fire:'fogo', water:'água', electric:'elétrico',
+    psychic:'psíquico', ice:'gelo', dragon:'dragão', dark:'sombrio',
+    fairy:'fada', fighting:'luta', poison:'veneno', ground:'terra',
+    flying:'voador', bug:'inseto', rock:'rocha', ghost:'fantasma',
+    steel:'aço', normal:'normal'
+  };
+
+  /* ── Cores por tipo ── */
+  const TIPO_COR = {
+    grass:'#3a7a30', fire:'#c0392b', water:'#2471a3', electric:'#b8960a',
+    psychic:'#8e44ad', ice:'#2e86c1', dragon:'#1a3a6e', dark:'#2c3e50',
+    fairy:'#9b3980', fighting:'#922b21', poison:'#6c3483', ground:'#7d5a1e',
+    flying:'#2874a6', bug:'#4a7c1f', rock:'#6e5a3a', ghost:'#2e1760',
+    steel:'#3d5166', normal:'#4a4a4a'
+  };
+
+  function cor(tipo) { return TIPO_COR[tipo] || '#4a4a4a'; }
+  function tipoPT(tipo) { return TIPO_PT[tipo] || tipo; }
+
+  /* ── Data/hora de revelação: "dd-mm-yyyy HH:MM" → Date ── */
+  function parseData(str) {
+    const [datePart, timePart] = str.split(' ');
+    const [d, m, y] = datePart.split('-');
+    const [h, min] = (timePart || '17:00').split(':');
+    return new Date(+y, +m - 1, +d, +h, +min, 0);
+  }
+
+  /* ── Verifica se uma entrada está visível agora ── */
+  function estaVisivel(entrada) {
+    return new Date() >= parseData(entrada.data_revelacao);
+  }
+
+  /* ── Estado global ── */
+  let todasEntradas = [];
+  let cdInterval    = null;
+
+  /* ── Ícone de pokébola (SVG inline) ── */
+  const pbSVG = (c='#dce8d4') => `
+    <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="18" fill="none" stroke="${c}" stroke-width="1.5"/>
+      <line x1="2" y1="20" x2="38" y2="20" stroke="${c}" stroke-width="1.5"/>
+      <circle cx="20" cy="20" r="5" fill="none" stroke="${c}" stroke-width="1.5"/>
+    </svg>`;
+
+  /* ── Imagem da carta (normal) ── */
+  function imgHTML(imagem, bloqueada=false, mini=false) {
+    const placeholderClass = mini ? 'mini-img-placeholder' : 'card-img-placeholder';
+    const img = imagem
+      ? `<img src="${imagem}" alt="carta" loading="lazy" onerror="this.outerHTML='<div class=&quot;${placeholderClass}&quot;>${pbSVG().replaceAll('"', '&quot;')}</div>';">`
+      : `<div class="${placeholderClass}">${pbSVG()}</div>`;
+    const blur = bloqueada
+      ? `<div class="blur-overlay">${pbSVG('rgba(200,168,75,0.3)')}</div>`
+      : '';
+    return img + blur;
+  }
+
+  /* ── Construir carta TCG grande ── */
+  function buildCartaGrande(e, bloqueada=false, overlay=false) {
+    const c = cor(e.cor);
+    const isSpecial = e.special === true && !bloqueada;
+    const cls = [
+      'tcg-card',
+      `t-${e.cor}`,
+      bloqueada ? '' : 'clickable',
+      overlay ? 'overlay-card-large' : '',
+      isSpecial ? 'special' : ''
+    ].filter(Boolean).join(' ');
+    const onclick = (bloqueada || overlay) ? '' : `onclick="abrirURL('${e.url}')"`;
+
+    /* Special: full-bleed bg image layer */
+    const specialBgLayer = isSpecial && e.imagem
+      ? `<div class="special-bg-img"><img src="${e.imagem}" alt="" loading="lazy"></div>`
+      : '';
+    const specialBadge = isSpecial
+      ? `<div class="special-badge">✦ especial ✦</div>`
+      : '';
+
+    return `
+    <div class="${cls}" ${onclick} style="--tc:${c}">
+      ${specialBgLayer}
+      ${specialBadge}
+      <div class="card-corner tl"></div><div class="card-corner tr"></div>
+      <div class="card-corner bl"></div><div class="card-corner br"></div>
+      <div class="card-band"></div>
+      <div class="card-header">
+        <div>
+          <div class="card-num">Nº ${e.numero}</div>
+          <div class="card-type-pill">${tipoPT(e.cor)}</div>
+        </div>
+        <div class="card-name-wrap">
+          <div class="card-name">${bloqueada ? '???' : e.nome}</div>
+        </div>
+      </div>
+      ${!isSpecial ? `<div class="card-img-wrap">${imgHTML(bloqueada ? null : e.imagem, bloqueada)}</div>` : ''}
+      <div class="card-body">
+        <div class="card-desc-box">
+          <p>${bloqueada ? 'Esta entrada ainda não foi revelada. Aguarda pacientemente...' : e.descricao}</p>
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-attack">
+          <div>
+            <div class="atk-label">Ataque</div>
+            <div class="atk-name">${bloqueada ? '—' : e.ataque_nome}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="atk-pts-num">${bloqueada ? '?' : e.ataque_pontos}</div>
+            <div class="atk-pts-lbl">pontos</div>
+          </div>
+        </div>
+      </div>
+      ${!bloqueada ? `
+      <div class="card-footer">
+        <a class="card-url-btn" href="${e.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+          Abrir Ligação →
+        </a>
+      </div>` : ''}
+    </div>`;
+  }
+
+  /* ── Construir mini carta do carrossel ── */
+  function buildMiniCarta(e, idx, bloqueada) {
+    const c = cor(e.cor);
+    const isSpecial = e.special === true && !bloqueada;
+    const cls = [
+      'mini-card',
+      `t-${e.cor}`,
+      bloqueada ? 'locked' : '',
+      isSpecial ? 'special' : ''
+    ].filter(Boolean).join(' ');
+    const onclick = bloqueada ? '' : `onclick="abrirOverlayEntrada(${idx})"`;
+
+    const specialBgLayer = isSpecial && e.imagem
+      ? `<div class="mini-special-bg"><img src="${e.imagem}" alt="" loading="lazy"></div>`
+      : '';
+    const specialIndicator = isSpecial
+      ? `<div style="font-size:0.42rem;letter-spacing:0.2em;color:var(--gold);margin-bottom:2px;position:relative;z-index:5;">✦ ESPECIAL</div>`
+      : '';
+
+    return `
+    <div class="${cls}" id="mini-${idx}" ${onclick} style="--tc:${c}">
+      ${specialBgLayer}
+      <div class="mini-band"></div>
+      <div class="mini-info">
+        <div class="mini-num">Nº ${e.numero}</div>
+        ${specialIndicator}
+        ${bloqueada ? '' : `<div class="mini-name">${e.nome}</div>`}
+        ${bloqueada ? `<div class="mini-brevemente" id="cd-mini-${idx}">brevemente...</div>` : ''}
+        </div>
+      ${!isSpecial ? `<div class="mini-img-wrap">${imgHTML(e.imagem, bloqueada, true)}</div>` : ''}
+    </div>`;
+  }
+
+  /* ── Contador para a próxima carta ── */
+  function iniciarContador(dataAlvo, prefixo='cd') {
+    if (cdInterval) clearInterval(cdInterval);
+    const alvo = parseData(dataAlvo).getTime();
+    const prevVals = {};
+
+    function tick() {
+      const diff = Math.max(0, alvo - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = n => String(n).padStart(2,'0');
+      const vals = { d, h: pad(h), m: pad(m), s: pad(s) };
+
+      for (const [k, v] of Object.entries(vals)) {
+        const el = document.getElementById(`${prefixo}-${k}`);
+        if (!el) continue;
+        const str = String(v);
+        if (str !== prevVals[k]) {
+          el.textContent = str;
+          el.classList.remove('tick');
+          void el.offsetWidth;
+          el.classList.add('tick');
+          prevVals[k] = str;
+        }
+      }
+
+      if (diff === 0) {
+        clearInterval(cdInterval);
+        renderPagina();
+      }
+    }
+
+    tick();
+    cdInterval = setInterval(tick, 1000);
+  }
+
+  /* ── Renderizar painel em destaque ── */
+  function renderDestaque(entrada, bloqueada) {
+    const c = cor(entrada.cor);
+    const isSpecial = entrada.special === true && !bloqueada;
+    let painelDir;
+
+    if (bloqueada) {
+      painelDir = `
+        <div class="feat-locked-panel fade-in">
+          <div class="feat-eyebrow">Próxima Entrada</div>
+          <div class="feat-locked-title">aguarda a revelação...</div>
+          <div class="feat-locked-sub">
+            Esta carta ainda não foi revelada. O contador abaixo indica quando poderás descobri-la.
+          </div>
+        </div>`;
+    } else {
+      painelDir = `
+        <div class="featured-details fade-in">
+          <div class="feat-eyebrow${isSpecial ? ' special-eyebrow' : ''}">Entrada Revelada · Nº ${entrada.numero}</div>
+          <div class="feat-title">${entrada.nome}</div>
+          <div class="feat-desc">${entrada.descricao}</div>
+          <div class="feat-stats" style="--tc:${c}">
+            <div class="stat-row">
+              <div class="stat-label">Tipo</div>
+              <div class="stat-value">${tipoPT(entrada.cor)}</div>
+            </div>
+            ${isSpecial ? `<div class="stat-row"><div class="stat-label">Raridade</div><div class="stat-value" style="color:var(--gold)">✦ Especial</div></div>` : ''}
+            <div class="stat-row">
+              <div class="stat-label">Ataque</div>
+              <div class="stat-value">${entrada.ataque_nome}</div>
+            </div>
+            <div class="stat-row">
+              <div class="stat-label">Pontos</div>
+              <div class="stat-value" style="display:flex;align-items:center;gap:12px">
+                ${entrada.ataque_pontos}
+                <div class="stat-bar-track">
+                  <div class="stat-bar-fill" style="width:${Math.min(100, (entrada.ataque_pontos / 150) * 100)}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a class="feat-cta" href="${entrada.url}" target="_blank" rel="noopener">
+            Abrir Ligação →
+          </a>
+        </div>`;
+    }
+
+    return `
+      <section class="featured-section fade-in">
+        ${buildCartaGrande(entrada, bloqueada)}
+        ${painelDir}
+      </section>`;
+  }
+
+  /* ── Renderizar carrossel ── */
+  function renderCarrossel(entradasListagem, visiveis, idxProxima) {
+    const miniCartas = entradasListagem.map(({ entrada: e, idx }) => {
+      const bloqueada = idx === idxProxima;
+      return buildMiniCarta(e, idx, bloqueada);
+    }).join('');
+
+    return `
+      <section class="carousel-section fade-in">
+        <div class="section-label">Entradas Disponíveis</div>
+        <div class="cards-grid-wrap">
+          <div class="cards-grid" id="carrossel">
+            ${miniCartas}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  /* ── Contador dentro da carta bloqueada no carrossel ── */
+  function injetarContadorMini(idx, dataAlvo) {
+    const el = document.getElementById(`cd-mini-${idx}`);
+    if (!el) return;
+    el.innerHTML = `
+      <div class="countdown-box" style="margin-top:6px">
+        <div class="cd-eyebrow">Em breve</div>
+        <div class="cd-grid">
+          <div class="cd-unit"><div class="cd-num" id="cd-d">--</div><div class="cd-lbl">dias</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-num" id="cd-h">--</div><div class="cd-lbl">h</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-num" id="cd-m">--</div><div class="cd-lbl">min</div></div>
+          <div class="cd-sep">:</div>
+          <div class="cd-unit"><div class="cd-num" id="cd-s">--</div><div class="cd-lbl">seg</div></div>
+        </div>
+      </div>`;
+    iniciarContador(dataAlvo, 'cd');
+  }
+
+  /* ── Renderizar página completa ── */
+  function renderPagina() {
+    const agora = Date.now();
+
+    const entradasComIdx = todasEntradas.map((entrada, idx) => ({
+      entrada,
+      idx,
+      revealAt: parseData(entrada.data_revelacao).getTime()
+    }));
+
+    const visiveis = entradasComIdx
+      .filter(item => item.revealAt <= agora)
+      .map(item => item.idx);
+
+    const proximaItem = entradasComIdx.find(item => item.revealAt > agora);
+    const idxProxima = proximaItem ? proximaItem.idx : -1;
+
+    const entradasListagem = [
+      ...entradasComIdx.filter(item => item.revealAt <= agora),
+      ...(proximaItem ? [proximaItem] : [])
+    ];
+
+    let entradaDestaque, bloqueadaDestaque;
+    if (visiveis.length > 0) {
+      const idxDestaque = visiveis[visiveis.length - 1];
+      entradaDestaque = todasEntradas[idxDestaque];
+      bloqueadaDestaque = false;
+    } else if (proximaItem) {
+      entradaDestaque = proximaItem.entrada;
+      bloqueadaDestaque = true;
+    } else {
+      entradaDestaque = null;
+      bloqueadaDestaque = false;
+    }
+
+    const pagina = document.getElementById('pagina');
+
+    if (!entradaDestaque && entradasListagem.length === 0) {
+      pagina.innerHTML = `
+        <div class="estado-vazio">
+          <h2>Sem entradas disponíveis</h2>
+          <p>Não existem cartas para mostrar neste momento.</p>
+        </div>`;
+      return;
+    }
+
+    pagina.innerHTML = `
+      <div class="site-header fade-in">
+        <div class="header-line"></div>
+        <div class="header-title">Pokédex</div>
+        <div class="header-line r"></div>
+      </div>
+      ${entradaDestaque ? renderDestaque(entradaDestaque, bloqueadaDestaque) : ''}
+      ${renderCarrossel(entradasListagem, visiveis, idxProxima)}
+    `;
+
+    if (proximaItem) {
+      injetarContadorMini(idxProxima, proximaItem.entrada.data_revelacao);
+    }
+  }
+
+  /* ── Abrir carta ativa em overlay ── */
+  function abrirOverlayEntrada(idx) {
+    const entrada = todasEntradas[idx];
+    if (!entrada || !estaVisivel(entrada)) return;
+
+    const overlay = document.getElementById('cardOverlay');
+    const target = document.getElementById('overlayCard');
+    target.innerHTML = buildCartaGrande(entrada, false, true);
+    overlay.classList.add('open');
+    document.body.classList.add('overlay-open');
+  }
+
+  function fecharOverlay(event) {
+    if (event && event.target && event.target.closest && event.target.closest('.overlay-content')) return;
+    const overlay = document.getElementById('cardOverlay');
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    document.body.classList.remove('overlay-open');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') fecharOverlay();
+  });
+
+  /* ── Abrir URL ── */
+  function abrirURL(url) {
+    window.open(url, '_blank', 'noopener');
+  }
+
+  /* ── Scroll do carrossel ── */
+  function scrollCarrossel(dir) {
+    const track = document.getElementById('carrossel');
+    if (!track) return;
+    track.scrollBy({ left: dir * 170, behavior: 'smooth' });
+  }
+
+  /* ── Carregar dados ── */
+  async function init() {
+    try {
+      const res = await fetch('pokedex.json');
+      todasEntradas = await res.json();
+      todasEntradas.sort((a, b) => parseData(a.data_revelacao) - parseData(b.data_revelacao));
+      renderPagina();
+    } catch(e) {
+      document.getElementById('pagina').innerHTML = `
+        <div class="estado-vazio">
+          <h2>Pokédex Vazia</h2>
+          <p>Adiciona entradas ao ficheiro <code>pokedex.json</code></p>
+        </div>`;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
