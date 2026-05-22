@@ -1,51 +1,51 @@
 [
   {
     "numero": "001",
-    "nome": "O Principio",
-    "descricao": "Uma curandeira de pokemon inicia a sua aventura.",
+    "nome": "O Princípio",
+    "descricao": "Uma treinadora de pokemon inicia a sua aventura médica...",
     "ataque_nome": "Lançamento da bata",
     "ataque_pontos": 73,
     "cor": "fairy",
-    "url": "https://example.com",
+    "url": "https://youtu.be/jop1qu9KPBY?si=2iVkRDPNsg7BCu0y",
     "imagem": "/assets/bata-branca.png",
     "special": false,
     "data_revelacao": "22-05-2026 17:00"
   },
   {
     "numero": "002",
-    "nome": "Exemplo Fogo",
-    "descricao": "Nasce nas profundezas dos vulcões adormecidos. O calor que emana do seu corpo pode ser sentido a vários metros de distância.",
-    "ataque_nome": "Chama Ancestral",
-    "ataque_pontos": 80,
-    "cor": "fire",
-    "url": "https://example.com",
-    "imagem": "/assets/noivado.png",
+    "nome": "A Festa",
+    "descricao": "A treinadora festeja o final do seu percurso. É agora uma (quase) curandeira de pokémons.",
+    "ataque_nome": "Bengalada",
+    "ataque_pontos": 12,
+    "cor": "electric",
+    "url": "https://www.youtube.com/watch?v=BqNTVSP6GcA",
+    "imagem": "/assets/finalista.png",
     "special": true,
-    "data_revelacao": "26-05-2026 17:00"
+    "data_revelacao": "23-05-2026 17:00"
   },
   {
     "numero": "003",
-    "nome": "Exemplo Água",
-    "descricao": "Vive nas correntes subterrâneas mais profundas. A sua voz ressoa como o som de um rio distante.",
-    "ataque_nome": "Maré Profunda",
-    "ataque_pontos": 60,
+    "nome": "Equipa de Sempre",
+    "descricao": "Apoiam a treinadora desde o início dos tempos. São o seu maior apoio e o seu sutento (por agora).",
+    "ataque_nome": "Bicotada",
+    "ataque_pontos": 75,
     "cor": "water",
-    "url": "https://example.com",
-    "imagem": "/assets/noivado.png",
+    "url": "https://www.youtube.com/watch?v=u6yi2vT1lhg",
+    "imagem": "/assets/suporte.png",
     "special": false,
-    "data_revelacao": "26-05-2026 17:00"
+    "data_revelacao": "24-05-2026 12:00"
   },
   {
     "numero": "004",
-    "nome": "Exemplo Elétrico",
-    "descricao": "Surge durante as tempestades mais violentas. Os seus olhos brilham com a intensidade de mil relâmpagos.",
-    "ataque_nome": "Descarga Total",
-    "ataque_pontos": 90,
-    "cor": "electric",
-    "url": "https://example.com",
-    "imagem": "/assets/noivado.png",
+    "nome": "Equipa Nomes Básicos",
+    "descricao": "Surge durante as tempestades mais violentas. Navegam os mares mais selvagens. Ultrapassam tudo. Juntos.",
+    "ataque_nome": "Ansiedade",
+    "ataque_pontos": 43,
+    "cor": "psychic",
+    "url": "https://www.youtube.com/watch?v=dvrtePnGSE0",
+    "imagem": "/assets/zeca.png",
     "special": false,
-    "data_revelacao": "26-05-2026 17:00"
+    "data_revelacao": "24-05-2026 17:00"
   },
   {
     "numero": "005",
@@ -57,6 +57,6 @@
     "url": "https://example.com",
     "imagem": "/assets/noivado.png",
     "special": false,
-    "data_revelacao": "26-05-2026 17:00"
+    "data_revelacao": "25-05-2026 17:00"
   }
 ]

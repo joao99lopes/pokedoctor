@@ -352,8 +352,6 @@
       color: var(--gold-light);
     }
 
-    /* No separate image wrap — hide it on special cards */
-    .tcg-card.special .card-img-wrap { display: none; }
 
     /* Glass card body */
     .tcg-card.special .card-body {
@@ -981,7 +979,7 @@
           <div class="card-name">${bloqueada ? '???' : e.nome}</div>
         </div>
       </div>
-      ${!isSpecial ? `<div class="card-img-wrap">${imgHTML(bloqueada ? null : e.imagem, bloqueada)}</div>` : ''}
+      <div class="card-img-wrap">${imgHTML(bloqueada ? null : (isSpecial ? "/assets/empty_image.png" : e.imagem), bloqueada)}</div>
       <div class="card-body">
         <div class="card-desc-box">
           <p>${bloqueada ? 'Esta entrada ainda não foi revelada. Aguarda pacientemente...' : e.descricao}</p>
