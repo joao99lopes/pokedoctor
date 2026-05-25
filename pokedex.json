@@ -7,7 +7,7 @@
     "ataque_pontos": 73,
     "cor": "fairy",
     "url": "https://youtu.be/jop1qu9KPBY?si=2iVkRDPNsg7BCu0y",
-    "imagem": "/assets/bata-branca.png",
+    "imagem": "/assets/01-bata-branca.png",
     "special": false,
     "data_revelacao": "22-05-2026 17:00"
   },
@@ -19,19 +19,19 @@
     "ataque_pontos": 12,
     "cor": "electric",
     "url": "https://www.youtube.com/watch?v=BqNTVSP6GcA",
-    "imagem": "/assets/finalista.png",
+    "imagem": "/assets/02-finalista.png",
     "special": true,
     "data_revelacao": "23-05-2026 17:00"
   },
   {
     "numero": "003",
     "nome": "Equipa de Sempre",
-    "descricao": "Apoiam a treinadora desde o início dos tempos. São o seu maior apoio e o seu sutento (por agora).",
+    "descricao": "Apoiam a treinadora desde o início dos tempos. São o seu maior apoio e o seu sutento (por agora...).",
     "ataque_nome": "Bicotada",
     "ataque_pontos": 75,
     "cor": "water",
     "url": "https://www.youtube.com/watch?v=u6yi2vT1lhg",
-    "imagem": "/assets/suporte.png",
+    "imagem": "/assets/03-suporte.png",
     "special": false,
     "data_revelacao": "24-05-2026 12:00"
   },
@@ -43,20 +43,44 @@
     "ataque_pontos": 43,
     "cor": "psychic",
     "url": "https://www.youtube.com/watch?v=dvrtePnGSE0",
-    "imagem": "/assets/zeca.png",
+    "imagem": "/assets/04-zeca.png",
     "special": false,
     "data_revelacao": "24-05-2026 17:00"
   },
   {
     "numero": "005",
+    "nome": "Beijo Púdico",
+    "descricao": "Demonstração de afeto em público é uma constantem, mas à frente de casa de pais é estranho.",
+    "ataque_nome": "Beijo Podre",
+    "ataque_pontos": 711,
+    "cor": "ice",
+    "url": "https://www.youtube.com/watch?v=qEpo9nX5Bds",
+    "imagem": "/assets/05-beijo.png",
+    "special": false,
+    "data_revelacao": "25-05-2026 17:00"
+  },
+  {
+    "numero": "006",
+    "nome": "Pediatra Inata",
+    "descricao": "Amiga das crianças! A Doutora Balsinhas é a favorita delas todas!",
+    "ataque_nome": "Cócegas",
+    "ataque_pontos": 11,
+    "cor": "grass",
+    "url": "https://www.youtube.com/watch?v=DWBSZ1Jluxo",
+    "imagem": "/assets/06-menir-pikachu.png",
+    "special": false,
+    "data_revelacao": "26-05-2026 17:00"
+  },
+  {
+    "numero": "007",
     "nome": "Exemplo Sombrio",
     "descricao": "Existe entre o mundo dos vivos e o dos espíritos. Apenas os mais corajosos conseguem olhar nos seus olhos.",
     "ataque_nome": "Véu das Sombras",
     "ataque_pontos": 110,
     "cor": "dark",
     "url": "https://example.com",
-    "imagem": "/assets/noivado.png",
+    "imagem": "/assets/07-noivado.png",
     "special": false,
-    "data_revelacao": "25-05-2026 17:00"
+    "data_revelacao": "26-05-2026 17:00"
   }
 ]
