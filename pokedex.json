@@ -73,14 +73,26 @@
   },
   {
     "numero": "007",
-    "nome": "Exemplo Sombrio",
-    "descricao": "Existe entre o mundo dos vivos e o dos espíritos. Apenas os mais corajosos conseguem olhar nos seus olhos.",
-    "ataque_nome": "Véu das Sombras",
-    "ataque_pontos": 110,
-    "cor": "dark",
-    "url": "https://example.com",
+    "nome": "Equipa Eterna",
+    "descricao": "Dois treinadores unidos por uma aliança lendária. Enfrentam todas as batalhas lado a lado e prometem evoluir juntos para sempre.",
+    "ataque_nome": "Cachuchada",
+    "ataque_pontos": 54,
+    "cor": "flying",
+    "url": "https://www.youtube.com/watch?v=izGwDsrQ1eQ",
     "imagem": "/assets/07-noivado.png",
+    "special": true,
+    "data_revelacao": "27-05-2026 17:00"
+  },
+  {
+    "numero": "008",
+    "nome": "Criança Interior",
+    "descricao": "Mesmo depois de crescer, a treinadora mantém o espírito brincalhão e a energia de uma pequena Eevee hiperativa.",
+    "ataque_nome": "Birra Encantada",
+    "ataque_pontos": 11,
+    "cor": "ground",
+    "url": "https://www.youtube.com/watch?v=2mzTpPiN19w",
+    "imagem": "/assets/08-menir-eevee.png",
     "special": false,
-    "data_revelacao": "26-05-2026 17:00"
+    "data_revelacao": "28-05-2026 17:00"
   }
 ]
