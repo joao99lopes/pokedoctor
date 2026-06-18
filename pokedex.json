@@ -94,5 +94,17 @@
     "imagem": "/assets/08-menir-eevee.png",
     "special": false,
     "data_revelacao": "28-05-2026 17:00"
+  },
+  {
+    "numero": "009",
+    "nome": "Doutora Finalisa",
+    "descricao": "Depois de incontáveis batalhas, noites sem dormir e litros de café, a treinadora alcança finalmente a sua forma evoluída. Dizem que consegue curar pokémons apenas com um sorriso e um estetoscópio.",
+    "ataque_nome": "Internato Supremo",
+    "ataque_pontos": 999,
+    "cor": "steel",
+    "url": "https://www.youtube.com/watch?v=2mzTpPiN19w",
+    "imagem": "/assets/09-medica.png",
+    "special": true,
+    "data_revelacao": "29-05-2026 17:00"
   }
 ]
